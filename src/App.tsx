@@ -39,10 +39,11 @@ export default function App() {
         console.log("Iniciando sincronização com Firestore...");
         const dbList = await getVehicles();
         if (dbList.length === 0) {
-          console.log("Banco de dados Firestore vazio. Semeando dados padrão...");
-          // Seed in bulk
-          await Promise.all(INITIAL_VEHICLES.map(v => saveVehicle(v)));
-          setVehicles(INITIAL_VEHICLES);
+          console.log("Banco de dados Firestore vazio. Semeando dados...");
+          // Get local vehicles from state (which loaded from localStorage)
+          // to make sure we don't lose custom postings created on the PC.
+          await Promise.all(vehicles.map(v => saveVehicle(v)));
+          console.log("Semeamento concluído com sucesso.");
         } else {
           console.log("Dados carregados com sucesso do Firestore:", dbList.length);
           setVehicles(dbList);
