@@ -1,0 +1,43 @@
+{
+  "entities": {
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "A vehicle listing in the catalog",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier" },
+        "name": { "type": "string", "description": "Display name of the vehicle" },
+        "brand": { "type": "string", "description": "Manufacturer brand" },
+        "model": { "type": "string", "description": "Model of the vehicle" },
+        "year": { "type": "integer", "description": "Year of production" },
+        "price": { "type": "number", "description": "Price in BRL" },
+        "transmission": { "type": "string", "enum": ["Manual", "Automático"] },
+        "type": { "type": "string", "description": "Type of vehicle layout (e.g. JDM, Superbike)" },
+        "category": { "type": "string", "enum": ["Carro", "Moto"] },
+        "engine": { "type": "string", "description": "Engine specifications" },
+        "specs": { "type": "object", "description": "Detailed specs map like power, torque, etc." },
+        "description": { "type": "string", "description": "Detailed description text" },
+        "bullets": { "type": "array", "description": "List of bullet features" },
+        "image": { "type": "string", "description": "Main cover image URL" },
+        "gallery": { "type": "array", "description": "Additional gallery URLs" },
+        "tags": { "type": "array", "description": "Searchable tags" },
+        "isFeatured": { "type": "boolean", "description": "Whether to highlight on homepage" },
+        "statusBadge": { "type": "string", "description": "Status badge to overlay on image" },
+        "km": { "type": "number", "description": "Kilometers mileage" },
+        "city": { "type": "string", "description": "City of listing" },
+        "contactPhone": { "type": "string", "description": "WhatsApp contact numbers" },
+        "contactName": { "type": "string", "description": "Seller contact name" },
+        "contactEmail": { "type": "string", "description": "Seller email" },
+        "isSold": { "type": "boolean", "description": "Indicates if the vehicle is sold" },
+        "views": { "type": "number", "description": "View counts" }
+      },
+      "required": ["id", "name", "brand", "model", "year", "price", "transmission", "type", "category", "engine", "description", "image", "km", "city"]
+    }
+  },
+  "firestore": {
+    "/vehicles/{vehicleId}": {
+      "schema": "Vehicle",
+      "description": "Collection of all vehicle listings"
+    }
+  }
+}

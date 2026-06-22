@@ -13,6 +13,7 @@ import AdminView from './components/AdminView';
 import LoginModal from './components/LoginModal';
 import { INITIAL_VEHICLES } from './data';
 import { Vehicle } from './types';
+import { getVehicles, saveVehicle } from './lib/firebase';
 
 export default function App() {
   // Load initial dataset with local session storage fallback
@@ -27,6 +28,33 @@ export default function App() {
     }
     return INITIAL_VEHICLES;
   });
+
+  // Track Firestore sync state
+  const [isSyncing, setIsSyncing] = useState<boolean>(true);
+
+  // Synchronize with Firebase Firestore
+  useEffect(() => {
+    async function syncFirestoreData() {
+      try {
+        console.log("Iniciando sincronização com Firestore...");
+        const dbList = await getVehicles();
+        if (dbList.length === 0) {
+          console.log("Banco de dados Firestore vazio. Semeando dados padrão...");
+          // Seed in bulk
+          await Promise.all(INITIAL_VEHICLES.map(v => saveVehicle(v)));
+          setVehicles(INITIAL_VEHICLES);
+        } else {
+          console.log("Dados carregados com sucesso do Firestore:", dbList.length);
+          setVehicles(dbList);
+        }
+      } catch (err) {
+        console.error("Falha ao sincronizar dados com o Firestore:", err);
+      } finally {
+        setIsSyncing(false);
+      }
+    }
+    syncFirestoreData();
+  }, []);
 
   // Authorization and restricted credentials states
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Package, Eye, ShoppingCart, Search, Trash2, Edit, Plus, Image as ImageIcon, HelpCircle, AlertTriangle, CheckCircle, X, LogOut } from 'lucide-react';
 import { Vehicle } from '../types';
+import { saveVehicle, deleteVehicle } from '../lib/firebase';
 
 interface AdminViewProps {
   vehicles: Vehicle[];
@@ -105,11 +106,17 @@ export default function AdminView({ vehicles, setVehicles, setSelectedVehicleId,
     setConfirmDelete({ show: true, vehicleId: id, vehicleName: name });
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     const { vehicleId, vehicleName } = confirmDelete;
-    setVehicles(prev => prev.filter(v => v.id !== vehicleId));
+    try {
+      await deleteVehicle(vehicleId);
+      setVehicles(prev => prev.filter(v => v.id !== vehicleId));
+      showToast(`Veículo "${vehicleName}" excluído com sucesso!`, 'success');
+    } catch (err) {
+      console.error(err);
+      showToast('Erro ao excluir o veículo do banco de dados na nuvem.', 'error');
+    }
     setConfirmDelete({ show: false, vehicleId: '', vehicleName: '' });
-    showToast(`Veículo "${vehicleName}" excluído com sucesso!`, 'success');
   };
 
   // Launch editing form with pre-filled properties
@@ -182,7 +189,7 @@ export default function AdminView({ vehicles, setVehicles, setSelectedVehicleId,
     setFormIsSold(false);
   };
 
-  const handlePublishVehicle = (e: React.FormEvent) => {
+  const handlePublishVehicle = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!formName || !formPrice) {
@@ -202,44 +209,48 @@ export default function AdminView({ vehicles, setVehicles, setSelectedVehicleId,
 
     if (editingVehicleId) {
       // Edit mode: update existing entry
-      setVehicles(prev => prev.map(v => {
-        if (v.id === editingVehicleId) {
-          return {
-            ...v,
-            name: formName.toUpperCase(),
-            brand: formBrand,
-            model: formModel || formName,
-            year: parseInt(formYear) || 2024,
-            price: priceNum,
-            category: formCategory,
-            type: formType,
-            engine: formEngine || 'Preparado',
-            transmission: formTransmission,
-            description: formDescription || 'Nenhuma descrição adicional fornecida.',
-            image: assignedImage,
-            gallery: formGallery,
-            bullets: bulletsList,
-            tags: tagsList,
-            km: v.km || 12000,
-            city: formCity || 'São Paulo',
-            contactPhone: formContactPhone,
-            contactName: formContactName,
-            contactEmail: formContactEmail,
-            isSold: formIsSold,
-            specs: {
-              power: formPower,
-              torque: formTorque,
-              zeroToHundred: formZeroHundred,
-              topSpeed: formTopSpeed,
-              weight: formWeight,
-              traction: formTraction,
-              zeroToTwoHundred: '8.8s'
-            }
-          };
+      const existing = vehicles.find(v => v.id === editingVehicleId);
+      const updatedVehicle: Vehicle = {
+        id: editingVehicleId,
+        name: formName.toUpperCase(),
+        brand: formBrand,
+        model: formModel || formName,
+        year: parseInt(formYear) || 2024,
+        price: priceNum,
+        category: formCategory,
+        type: formType,
+        engine: formEngine || 'Preparado',
+        transmission: formTransmission,
+        description: formDescription || 'Nenhuma descrição adicional fornecida.',
+        image: assignedImage,
+        gallery: formGallery,
+        bullets: bulletsList,
+        tags: tagsList,
+        km: existing?.km || 12000,
+        city: formCity || 'São Paulo',
+        contactPhone: formContactPhone,
+        contactName: formContactName,
+        contactEmail: formContactEmail,
+        isSold: formIsSold,
+        specs: {
+          power: formPower,
+          torque: formTorque,
+          zeroToHundred: formZeroHundred,
+          topSpeed: formTopSpeed,
+          weight: formWeight,
+          traction: formTraction,
+          zeroToTwoHundred: '8.8s'
         }
-        return v;
-      }));
-      showToast('Anúncio atualizado com sucesso na Geral Cars!', 'success');
+      };
+
+      try {
+        await saveVehicle(updatedVehicle);
+        setVehicles(prev => prev.map(v => v.id === editingVehicleId ? updatedVehicle : v));
+        showToast('Anúncio atualizado com sucesso na Geral Cars!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao atualizar anúncio no banco de dados na nuvem.', 'error');
+      }
     } else {
       // Create mode: add new item to vehicles
       const newVehicle: Vehicle = {
@@ -275,8 +286,14 @@ export default function AdminView({ vehicles, setVehicles, setSelectedVehicleId,
         }
       };
 
-      setVehicles(prev => [newVehicle, ...prev]);
-      showToast('Novo anúncio premium publicado com sucesso na Geral Cars!', 'success');
+      try {
+        await saveVehicle(newVehicle);
+        setVehicles(prev => [newVehicle, ...prev]);
+        showToast('Novo anúncio premium publicado com sucesso na Geral Cars!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao salvar novo anúncio no banco de dados na nuvem.', 'error');
+      }
     }
 
     clearForm();
