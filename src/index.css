@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Sora:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,700;1,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Custom brand colors with variables */
+  --color-brand-cyan: #00fbfb;
+  --color-brand-orange: #ff8c00;
+  --color-brand-red: #ff3b30;
+  --color-brand-dark: #131313;
+}
+
+@keyframes glint {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+.skew-container {
+  transform: skewX(-5deg);
+}
+
+.unskew {
+  transform: skewX(5deg);
+}
+
+.skew-box {
+  transform: skewX(-5deg);
+}
+
+.skew-box-reverse {
+  transform: skewX(5deg);
+}
+
+.carbon-pattern {
+  background-color: #131313;
+  background-image: linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%, #1a1a1a),
+                    linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%, #1a1a1a);
+  background-size: 4px 4px;
+  background-position: 0 0, 2px 2px;
+}
+
+.glass-panel {
+  backdrop-filter: blur(12px);
+  background: rgba(19, 19, 19, 0.7);
+  border: 1px solid rgba(164, 140, 122, 0.1);
+}
+
+.neon-glow-cyan {
+  box-shadow: 0 0 15px rgba(0, 251, 251, 0.3);
+}
+
+.neon-glow-cyan-text {
+  text-shadow: 0 0 8px rgba(0, 251, 251, 0.6);
+}
+
+.neon-glow-orange {
+  box-shadow: 0 0 15px rgba(255, 138, 0, 0.4);
+}
+
+.neon-glow-orange-text {
+  text-shadow: 0 0 8px rgba(255, 138, 0, 0.6);
+}
+
+/* Hide scrollbar for lists */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+

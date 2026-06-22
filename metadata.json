@@ -1,0 +1,6 @@
+{
+  "name": "Geral Cars",
+  "description": "Catalogo avançado e painel de administração da Geral Cars, o portal de alta performance para entusiastas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
